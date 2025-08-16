@@ -1,23 +1,23 @@
-# Codex SPR records
+# Archivist SPR records
 
- Repository contains Codex nodes SPR records and ENR records for Testnet Geth nodes.
+ Repository contains Archivist nodes SPR records and ENR records for Testnet Geth nodes.
 
- Records also can be found in the [docs](https://docs.codex.storage/networks/networks).
+ Records also can be found in the [docs](https://docs.archivist.storage/networks/networks).
 
 
 ## Get records
 
 ```shell
 # Networks
-curl https://spr.codex.storage
+curl https://spr.archivist.storage
 
-# Codex
-curl https://spr.codex.storage/testnet
-curl https://spr.codex.storage/testnet/codex
-curl https://spr.codex.storage/devnet/codex
+# Archivist
+curl https://spr.archivist.storage/testnet
+curl https://spr.archivist.storage/testnet/archivist
+curl https://spr.archivist.storage/devnet/archivist
 
 # Geth
-curl https://spr.codex.storage/testnet/geth
+curl https://spr.archivist.storage/testnet/geth
 ```
 
 
@@ -37,7 +37,7 @@ curl https://spr.codex.storage/testnet/geth
 
  3. Update files to S3
     ```shell
-    networks_file="codex"
+    networks_file="archivist"
     buckets="bucket-1 bucket-2"
 
     for bucket in ${buckets}; do
@@ -50,7 +50,7 @@ curl https://spr.codex.storage/testnet/geth
         echo "${network}" >> "${networks_file}"
 
         # Upload
-        if [[ "${nodes}" == "codex" ]]; then
+        if [[ "${nodes}" == "archivist" ]]; then
           aws s3 cp --acl public-read --content-type "text/plain" "${file}" "s3://${bucket}/${network}"
         fi
         aws s3 cp --acl public-read --content-type "text/plain" "${file}" "s3://${bucket}/${network}/${nodes}"
@@ -68,14 +68,14 @@ curl https://spr.codex.storage/testnet/geth
  4. Check the result
     ```shell
     # Networks
-    curl https://spr.codex.storage
+    curl https://spr.archivist.storage
 
-    # Codex
-    curl https://spr.codex.storage/testnet
-    curl https://spr.codex.storage/testnet/codex
+    # Archivist
+    curl https://spr.archivist.storage/testnet
+    curl https://spr.archivist.storage/testnet/archivist
 
     # Geth
-    curl https://spr.codex.storage/testnet/geth
+    curl https://spr.archivist.storage/testnet/geth
     ```
 
 
