@@ -1,84 +1,31 @@
 # Archivist SPR records
 
- Repository contains Archivist nodes SPR records and ENR records for Testnet Geth nodes.
-
- Records also can be found in the [docs](https://docs.archivist.storage/networks/networks).
+ Repository contains [Archivist bootstrap nodes](https://docs.archivist.storage/learn/run#archivist-bootstrap-node) SPR records.
 
 
 ## Get records
 
 ```shell
-# Networks
+# Networks list
 curl https://spr.archivist.storage
 
 # Archivist
 curl https://spr.archivist.storage/testnet
 curl https://spr.archivist.storage/testnet/archivist
-curl https://spr.archivist.storage/devnet/archivist
 
-# Geth
-curl https://spr.archivist.storage/testnet/geth
+# All Archivist records
+for network in $(curl -s https://spr.archivist.storage); do
+  echo "Network: ${network}"
+  curl -s "https://spr.archivist.storage/${network}"
+  echo -e "\n----\n"
+done
 ```
 
 
-## Update SPR records
+## Update records
 
- 1. Update files with SPR/ENR records or add new ones for the new network in the following format
-    ```shell
-    <network>-<nodes>.txt
-    ```
-
- 2. Authenticate on AWS
-    ```shell
-    export AWS_ACCESS_KEY_ID="<access key>"
-    export AWS_SECRET_ACCESS_KEY="<secret access key>"
-    export AWS_DEFAULT_REGION="eu-central-1"
-    ```
-
- 3. Update files to S3
-    ```shell
-    networks_file="archivist"
-    buckets="bucket-1 bucket-2"
-
-    for bucket in ${buckets}; do
-
-      # Records
-      for file in *.txt; do
-        # Variables
-        network=$(awk -F '-' '{print $1}' <<< ${file})
-        nodes=$(awk -F '-' '{print $2}' <<< ${file%%.*})
-        echo "${network}" >> "${networks_file}"
-
-        # Upload
-        if [[ "${nodes}" == "archivist" ]]; then
-          aws s3 cp --acl public-read --content-type "text/plain" "${file}" "s3://${bucket}/${network}"
-        fi
-        aws s3 cp --acl public-read --content-type "text/plain" "${file}" "s3://${bucket}/${network}/${nodes}"
-      done
-
-      # Networks
-      sort -u "${networks_file}" -o "${networks_file}"
-      aws s3 cp --acl public-read --content-type "text/plain" "${networks_file}" "s3://${bucket}/${networks_file}"
-
-    done
-
-    rm -f "${networks_file}"
-    ```
-
- 4. Check the result
-    ```shell
-    # Networks
-    curl https://spr.archivist.storage
-
-    # Archivist
-    curl https://spr.archivist.storage/testnet
-    curl https://spr.archivist.storage/testnet/archivist
-
-    # Geth
-    curl https://spr.archivist.storage/testnet/geth
-    ```
-
-
-## Todo
-
- 1. Configure GitHub Actions to update records automatically.
+ Update files with SPR/ENR records or add new ones for the new network in the `<network>-<nodes>.txt` format
+  - `devnet-geth.txt`
+  - `devnet-archivist.txt`
+  - `testnet-archivist.txt`
+  - `mainnet-archivist.txt`
