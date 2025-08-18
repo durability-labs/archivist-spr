@@ -1,0 +1,77 @@
+name: Publish
+
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '**.txt'
+      - .github/workflows/publish.yml
+  workflow_dispatch:
+
+
+env:
+  SPR_ADDRESS_URL: https://spr.archivist.storage
+  MAIN_NODE: archivist
+
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Update SPR records
+        run: |
+          # Variables
+          networks_file="${{ env.MAIN_NODE }}"
+          buckets="${{ secrets.S3_PRIMARY_BUCKET }} ${{ secrets.S3_SECONDARY_BUCKET }}"
+          folder="upload"
+
+          # Networks records
+          mkdir -p "${folder}"
+          for file in *.txt; do
+
+            # Variables
+            network=$(awk -F '-' '{print $1}' <<< ${file})
+            nodes=$(awk -F '-' '{print $2}' <<< ${file%%.*})
+            echo "${network}" >> "${networks_file}"
+
+            # Networks folders/files
+            mkdir -p "${folder}/${network}"
+            cp "${file}" "${folder}/${network}/${nodes}"
+          done
+
+          # Networks list
+          sort -u "${networks_file}" -o "${folder}/${networks_file}"
+
+          # Upload to S3
+          for bucket in ${buckets}; do
+
+            # Sync networks
+            aws s3 sync --acl public-read --content-type "text/plain" "${folder}" "s3://${bucket}" --delete
+
+            # Copy main node
+            for file in ${folder}/*/${{ env.MAIN_NODE }}; do
+              network=$(awk -F '/' '{print $2}' <<< "${file}")
+              aws s3 cp --acl public-read --content-type "text/plain" "${file}" "s3://${bucket}/${network}"
+            done
+          done
+
+          # Flush cache
+          invalidation_id=$(aws cloudfront create-invalidation --distribution-id ${{ secrets.DISTRIBUTION_ID }} --paths "/*" | jq -r '.Invalidation.Id')
+          aws cloudfront wait invalidation-completed --distribution-id ${{ secrets.DISTRIBUTION_ID }} --id "${invalidation_id}"
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION }}
+
+      - name: Show SPR records
+        run: |
+          for network in $(curl -s ${{ env.SPR_ADDRESS_URL }}); do
+            echo "Network: ${network}"
+            curl -s "${{ env.SPR_ADDRESS_URL }}/${network}"
+            echo -e "\n----\n"
+          done
