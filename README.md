@@ -1,3 +1,8 @@
+# Deprecated
+
+This repository and appropriate endpoints are deprecated in favor of [archivist-config](https://github.com/durability-labs/archivist-config).
+
+
 # Archivist SPR records
 
  Repository contains [Archivist bootstrap nodes](https://docs.archivist.storage/learn/run#archivist-bootstrap-node) SPR records.
